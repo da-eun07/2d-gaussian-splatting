@@ -86,6 +86,7 @@ class OptimizationParams(ParamGroup):
         self.lambda_dist = 0.0
         self.lambda_normal = 0.05
         self.opacity_cull = 0.05
+        self.random_bg_color = True
 
         self.densification_interval = 100
         self.opacity_reset_interval = 3000

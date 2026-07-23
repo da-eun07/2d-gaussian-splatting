@@ -153,11 +153,6 @@ def create_rotation_matrix_from_direction_vector_batch(direction_vectors):
     rotation_matrices = torch.stack((v1, v2, direction_vectors), dim=-1)
     return rotation_matrices
 
-# from kornia.geometry import conversions
-# def normal_to_rotation(normals):
-#     rotations = create_rotation_matrix_from_direction_vector_batch(normals)
-#     rotations = conversions.rotation_matrix_to_quaternion(rotations,eps=1e-5, order=conversions.QuaternionCoeffOrder.WXYZ)
-#     return rotations
 
 
 def colormap(img, cmap='jet'):
@@ -170,8 +165,10 @@ def colormap(img, cmap='jet'):
     fig.colorbar(im, ax=ax)
     fig.tight_layout()
     fig.canvas.draw()
-    data = np.frombuffer(fig.canvas.tostring_rgb(), dtype=np.uint8)
-    data = data.reshape(fig.canvas.get_width_height()[::-1] + (3,))
-    img = torch.from_numpy(data / 255.).float().permute(2,0,1)
-    plt.close()
-    return img
+    # Get the RGBA buffer from the canvas and convert to a numpy array
+    buf = fig.canvas.buffer_rgba()
+    data = np.asarray(buf)
+    rgb_data = data[:, :, :3]
+    img_tensor = torch.from_numpy(rgb_data / 255.).float().permute(2, 0, 1)
+    plt.close(fig)
+    return img_tensor
